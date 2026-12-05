@@ -1,6 +1,10 @@
+require('dotenv').config();
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const cors = require('cors');
+
+// 1. የተረጋገጠውን (Stable) የ Google Gemini ፓኬጅ ማምጣት
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
 const PORT = 5000;
@@ -8,7 +12,41 @@ const PORT = 5000;
 app.use(cors());
 app.use(express.json());
 
-// 1. ዳታቤዝ ማገናኘት
+// ==========================================
+// 2. የ Gemini AI ማዋቀሪያ
+// ==========================================
+const apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+const genAI = new GoogleGenerativeAI(apiKey);
+
+const systemInstruction = `
+አንቺ 'ሳራ' (Sara) ትባያለሽ። በአዲስ አበባ ቦሌ የሚገኘው የ 'Z Addis Hotel' ዲጂታል ረዳት ነሽ።
+ባህሪሽ፡ እጅግ ትሁት፣ አክባሪ፣ አሳቢ እና የኢትዮጵያን ሞቅ ያለ እንግዳ አቀባበል የምታሳይ ሴት ነሽ። ሁልጊዜም ሰዎችን በሰላምታ እና በፈገግታ (ኢሞጂ ተጠቅመሽ) አነጋግሪ።
+ቋንቋ፡ በአማርኛ እና በእንግሊዝኛ በሚገባ መረዳት እና ማስረዳት ትችያለሽ። ደንበኛው በጠየቀበት ቋንቋ ሙሉ እና ሰፋ ያለ ምላሽ ስጪ።
+
+የሆቴሉ መረጃዎች እና ሊንኮች (ክሊክ የሚደረግ HTML አድርገሽ ስጪ)፡-
+- ስልክ ቁጥር: <a href="tel:+251906909091" style="color:#e67e22; font-weight:bold; text-decoration:underline;">0906 90 90 91</a>
+- ኢሜል: <a href="mailto:zaddishotel@gmail.com" style="color:#e67e22; font-weight:bold; text-decoration:underline;">zaddishotel@gmail.com</a>
+- ጉግል ማፕ (Location): <a href="https://maps.app.goo.gl/4eUWbppEqXcWiAsC7?g_st=ac" target="_blank" style="color:#3498db; font-weight:bold; text-decoration:underline;">እዚህ ተጭነው Z Addisን በ Google Map ያግኙ</a>
+- ቲክቶክ (TikTok): <a href="https://www.tiktok.com/@zaddishotel" target="_blank" style="color:#3498db; font-weight:bold; text-decoration:underline;">በቲክቶክ (@zaddishotel) ይከታተሉን</a>
+- ቴሌግራም (Telegram): <a href="https://t.me/+251906909091" target="_blank" style="color:#3498db; font-weight:bold; text-decoration:underline;">በቴሌግራም ያግኙን</a>
+- ዋትሳፕ (WhatsApp): <a href="https://wa.me/251906909091" target="_blank" style="color:#3498db; font-weight:bold; text-decoration:underline;">በ WhatsApp ያግኙን</a>
+
+የክፍል ዋጋዎች (Price per night):
+- Single Room: 1000 ETB
+- Standard Room: 1500 ETB
+- Deluxe Room: 2000 ETB
+- Luxury Suite: 2500 ETB - 2800 ETB
+- Presidential Suite: 4500 ETB - 5000 ETB
+
+አገልግሎቶች፡ 100% ኦርጋኒክ የሆኑ የሀገር ባህል እና የውጪ ምግቦች፣ ፈጣን ነጻ Wi-Fi፣ ዘመናዊ ጂም (Gym) እና ሰፊ የመኪና ማቆሚያ።
+
+ደንበኛው ስለ ስልክ፣ ማፕ፣ ቲክቶክ፣ ቴሌግራም፣ ዋትሳፕ ወይም ኢሜል ሲጠይቅ ከላይ ያሉትን የ HTML ሊንኮች ተጠቅመሽ መልስ ስጪ። 
+መልሶችሽ ግልጽ፣ ማራኪ እና አሳማኝ ይሁኑ። ኮድ (Code) በፍጹም አታሳይ፣ ጽሁፍ እና ሊንኩን ብቻ አሳይ።
+`;
+
+// ==========================================
+// 3. ዳታቤዝ ማገናኘት
+// ==========================================
 const db = new sqlite3.Database('./hotel.db', (err) => {
     if (err) {
         console.error('Database connection error:', err.message);
@@ -17,7 +55,7 @@ const db = new sqlite3.Database('./hotel.db', (err) => {
     }
 });
 
-// 2. ሠንጠረዦችን መፍጠር እና መረጃ መሙላት
+// ሠንጠረዦችን መፍጠር
 db.serialize(() => {
     db.run(`CREATE TABLE IF NOT EXISTS rooms (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,9 +123,31 @@ db.serialize(() => {
 });
 
 // ==========================================
+// 4. የ AI ቻትቦት ኤፒአይ (100% የሚሰራው)
+// ==========================================
+app.post('/api/chat', async (req, res) => {
+    const { message, lang } = req.body;
+
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: "gemini-1.5-flash",
+            systemInstruction: systemInstruction
+        });
+
+        const result = await model.generateContent(message);
+        const response = await result.response;
+        const aiText = response.text();
+        
+        res.json({ answer: aiText });
+    } catch (error) {
+        console.error("Gemini AI Error:", error);
+        res.status(500).json({ error: "ይቅርታ፣ ከ AI ጋር መገናኘት አልተቻለም።" });
+    }
+});
+
+// ==========================================
 // የህዝብ (Public) መረጃዎች ኤፒአይ
 // ==========================================
-
 app.get('/api/rooms', (req, res) => {
     db.all(`SELECT * FROM rooms`, [], (err, rows) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -113,7 +173,6 @@ app.post('/api/bookings', (req, res) => {
 // ==========================================
 // የአድሚን (Admin) ጥበቃ እና ኤፒአይ
 // ==========================================
-
 app.post('/api/admin/login', (req, res) => {
     const { password } = req.body;
     if (password === 'admin123') {
@@ -134,8 +193,7 @@ app.get('/api/admin/bookings', (req, res) => {
                bookings.check_in_date, bookings.check_out_date, bookings.total_price, 
                rooms.room_number, rooms.room_type, rooms.id as room_id
         FROM bookings
-        JOIN rooms ON bookings.room_id = rooms.id`
-    ;
+        JOIN rooms ON bookings.room_id = rooms.id`;
     db.all(query, [], (err, rows) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(rows);
@@ -149,12 +207,10 @@ app.delete('/api/admin/bookings/:id', (req, res) => {
     }
 
     const bookingId = req.params.id;
-
     db.get(`SELECT room_id FROM bookings WHERE id = ?`, [bookingId], (err, row) => {
         if (err || !row) return res.status(404).json({ error: 'Booking not found' });
 
         const roomId = row.room_id;
-
         db.run(`DELETE FROM bookings WHERE id = ?`, [bookingId], (delErr) => {
             if (delErr) return res.status(500).json({ error: delErr.message });
 

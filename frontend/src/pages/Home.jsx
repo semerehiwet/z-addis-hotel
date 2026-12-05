@@ -103,8 +103,8 @@ const Home = ({ lang }) => {
               }}
             >
               {lang === 'am'
-                ? 'የማይረሳ ቆይታ፣ የኢትዮጵያ መስተንግዶ'
-                : 'An Unforgettable Stay, Ethiopian Hospitality'}
+                ? 'ሰመረ ሂወት    ugr/197353/17     ሴክሽን 3'
+                : 'Semere hiwet     ugr/197353/17    section 3'}
             </h1>
 
             <p
