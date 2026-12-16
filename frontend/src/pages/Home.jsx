@@ -755,16 +755,16 @@ const Home = ({ lang }) => {
 
           <p
             style={{
-              fontSize: '1.1rem',
-              lineHeight: '1.7',
+              fontSize: '1.25rem',
+              lineHeight: '1.9',
               maxWidth: '650px',
               margin: '0 auto 30px',
-              color: '#fff'
+              color: '#0a0808'
             }}
           >
             {lang === 'am'
-              ? 'ሰመረ ሂወት <ብር> ugr/197353/17 <br> ሴክሽን 1'
-              : 'semere hiwet <br> ugr/197353/17 <br> section 1'}
+              ? 'ሰመረ ሂወት\nugr/197353/17\nሴክሽን 1'
+              : 'semere hiwet\nugr/197353/17\nsection 1'}
           </p>
 
           <Link
