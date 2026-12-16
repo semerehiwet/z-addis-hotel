@@ -759,13 +759,24 @@ const Home = ({ lang }) => {
               lineHeight: '1.9',
               maxWidth: '650px',
               margin: '0 auto 30px',
-              color: '#0a0808',
-              WhiteSpace:'pre-line'
+              color: '#0a0808'
+              
             }}
           >
             {lang === 'am'
-              ? 'ሰመረ ሂወት\nugr/197353/17\nሴክሽን 1'
-              : 'semere hiwet\nugr/197353/17\nsection 1'}
+              ? (
+                <>ሰመረ ሂወት
+                <br/>
+                ugr/197353/17 <br/>
+                ሴክሽን 1
+                </>
+              ) : (
+               <>
+               semere hiwet<br/>
+               ugr/197353/17 <be/>
+               section 1
+               </>
+              )}
           </p>
 
           <Link
