@@ -759,8 +759,8 @@ const Home = ({ lang }) => {
               lineHeight: '1.9',
               maxWidth: '650px',
               margin: '0 auto 30px',
-              color: '#0a0808'
-              whiteSpace:'pre-line'
+              color: '#0a0808',
+              WhiteSpace:'pre-line'
             }}
           >
             {lang === 'am'
