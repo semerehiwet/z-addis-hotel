@@ -103,8 +103,8 @@ const Home = ({ lang }) => {
               }}
             >
               {lang === 'am'
-                ? 'ሰመረ ሂወት    ugr/197353/17     ሴክሽን 3'
-                : 'Semere hiwet     ugr/197353/17    section 3'}
+                ? 'ዜድ አዲስ ሆቴል'
+                : 'z addis hotel'}
             </h1>
 
             <p
@@ -763,8 +763,8 @@ const Home = ({ lang }) => {
             }}
           >
             {lang === 'am'
-              ? 'ምቹ ክፍል፣ ጥሩ ምግብ እና የማይረሳ መስተንግዶ ይጠብቅዎታል።'
-              : 'Comfortable rooms, great dining and warm hospitality are waiting for you.'}
+              ? 'ሰመረ ሂወት <ብር> ugr/197353/17 <br> ሴክሽን 1'
+              : 'semere hiwet <br> ugr/197353/17 <br> section 1'}
           </p>
 
           <Link
