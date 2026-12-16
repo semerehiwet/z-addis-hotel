@@ -760,6 +760,7 @@ const Home = ({ lang }) => {
               maxWidth: '650px',
               margin: '0 auto 30px',
               color: '#0a0808'
+              whiteSpace:'pre-line'
             }}
           >
             {lang === 'am'
