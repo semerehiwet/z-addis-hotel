@@ -773,7 +773,7 @@ const Home = ({ lang }) => {
               ) : (
                <>
                semere hiwet<br/>
-               ugr/197353/17 <be/>
+               ugr/197353/17 <br/>
                section 1
                </>
               )}
